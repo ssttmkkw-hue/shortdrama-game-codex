@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="在有限预算里拍出三场好戏的中文短剧创意小游戏。">
+<title>下一集见｜短剧片场</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #f9f1e7;
+    --muted: #bdb4b4;
+    --line: #423239;
+    --accent: #ffc66d;
+    --panel: #21191e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at top right, #41212a, transparent 42rem), #130f14;
+    color: var(--ink);
+    font: 1rem/1.65 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  button:disabled { cursor: default; }
+  .shell { max-width: 1060px; margin: auto; padding: 0 clamp(16px, 4vw, 40px); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 19px 0; border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 800; letter-spacing: .12em; }
+  .brand span { color: var(--accent); margin-right: .5em; }
+  .quiet { padding: 6px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; }
+  .quiet:hover { border-color: var(--accent); }
+  .hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    margin: 24px 0 16px; border-radius: 20px; border: 1px solid #65404a;
+    padding: clamp(22px, 5vw, 52px);
+    background: radial-gradient(ellipse at 84% 24%, #733444, transparent 62%), #341d27;
+  }
+  .eyebrow { color: var(--accent); font-weight: 750; letter-spacing: .15em; font-size: .875rem; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(2.75rem, 8vw, 5.5rem); line-height: 1.15; letter-spacing: -.055em; margin: .12em 0 .16em; }
+  .hero p { max-width: 33ch; color: #f0d7db; }
+  .slate {
+    position: absolute; z-index: -1; right: 8%; top: 27%; width: 26%; height: 60%;
+    transform: rotate(-12deg); opacity: .48;
+    border: 2px solid #dc9a94; border-radius: 7px 7px 16px 16px;
+    background: repeating-linear-gradient(0deg, transparent 0 22%, #dc9a94 23% 24%, transparent 25% 29%), #411d2b;
+  }
+  .slate::before, .slate::after {
+    content: ""; position: absolute; left: -2px; width: calc(100% + 4px); height: 21%;
+    border-radius: 5px; background: repeating-linear-gradient(135deg, #ebada3 0 13%, #492334 13% 25%);
+  }
+  .slate::before { top: 0; }
+  .slate::after { bottom: 100%; transform: rotate(-17deg); transform-origin: bottom left; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 22px; }
+  .stats div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px clamp(10px, 2.5vw, 20px); }
+  dt { color: var(--muted); font-size: .875rem; }
+  dd { margin: 0; color: var(--accent); font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stage { padding: clamp(16px, 3vw, 28px); border: 1px solid var(--line); background: var(--panel); border-radius: 18px; }
+  h2 { font-size: clamp(1.45rem, 4vw, 2.1rem); }
+  .scene-text { margin: 5px 0 18px; color: var(--muted); }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .choice {
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    text-align: left; padding: 14px; border: 1px solid #624652; border-radius: 12px;
+    background: #30232b; color: var(--ink);
+  }
+  .choice:hover:not(:disabled) { border-color: var(--accent); background: #412c32; }
+  .choice:disabled { opacity: .6; }
+  .choice strong { font-size: 1.12rem; }
+  .choice .desc { flex: 1; color: var(--muted); }
+  .effect { border-top: 1px solid var(--line); padding-top: 8px; color: var(--accent); font-size: .875rem; }
+  .reel { margin: 20px 0; }
+  .reel summary { cursor: pointer; color: var(--muted); }
+  .reel ol { padding-left: 1.6em; }
+  .reel li { margin: 6px 0; }
+  .primary { color: #24151a; background: var(--accent); border: 0; border-radius: 9px; font-weight: 800; padding: 10px 18px; }
+  .primary:hover { background: #ffda9c; }
+  footer { color: var(--muted); padding: 8px 0 26px; font-size: .875rem; }
+  [tabindex="-1"]:focus { outline: none; }
+  @media (max-width: 640px) {
+    .choices { grid-template-columns: 1fr; }
+    .slate { opacity: .22; width: 42%; right: 1%; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><span aria-hidden="true">◩</span>短剧片场</div>
+    <button id="restart" class="quiet" type="button">重新开拍</button>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="slate" aria-hidden="true"></div>
+      <div class="eyebrow">今夜开机</div>
+      <h1 id="title">下一集见</h1>
+      <p>婚礼直播突然黑屏。你有三场戏，能把消失的新娘拍成全网都想追的主角吗？</p>
+    </section>
+    <dl class="stats" aria-label="片场数据" aria-live="polite" aria-atomic="true">
+      <div><dt>剩余预算</dt><dd id="budget">6</dd></div>
+      <div><dt>观众留存</dt><dd id="retention">0</dd></div>
+      <div><dt>反转力度</dt><dd id="twist">0</dd></div>
+    </dl>
+    <section id="stage" class="stage" aria-labelledby="scene-title"></section>
+    <details class="reel" id="reel" open>
+      <summary id="reel-label">分镜记录</summary>
+      <ol id="history"></ol>
+    </details>
+  </main>
+  <footer>每场选一个桥段。留存和反转都会影响完播后的评价。</footer>
+</div>
+<noscript>请启用 JavaScript 后再开拍。</noscript>
+<script>
+  const scenes = [
+    {
+      title: "婚礼断播",
+      prompt: "画面恢复时，新娘林晚已经不见了。你的第一场戏从哪里切入？",
+      choices: [
+        { title: "让新娘发语音", line: "黑屏里传来林晚的语音：“十分钟后，别让司仪念出我的名字。”", cost: 2, retention: 4, twist: 1 },
+        { title: "切到酒店监控", line: "监控显示林晚刚走进员工通道，同一时间，另一个穿婚纱的人从里面出来。", cost: 3, retention: 2, twist: 4 },
+        { title: "拍一张空椅子", line: "镜头扫过空着的主桌。林晚留在椅背上的外套里，有一张写着当晚日期的旧房卡。", cost: 0, retention: 1, twist: 1 }
+      ]
+    },
+    {
+      title: "门后的人",
+      prompt: "镜头跟进员工通道。林晚站在一扇上锁的门前，有人从里面敲了三下。",
+      choices: [
+        { title: "让司仪认出暗号", line: "司仪听到敲门声，脱口而出：“这不是彩排约好的信号。”直播弹幕开始追问谁改了剧本。", cost: 2, retention: 3, twist: 2 },
+        { title: "从门缝递出账本", line: "门缝里滑出一本账册，里面记录着婚庆公司如何把每场‘意外’剪成付费短片。", cost: 3, retention: 1, twist: 4 },
+        { title: "把镜头交给伴娘", line: "伴娘关掉配乐，用手机原声追上林晚。门里的人问：“这次开着直播吗？”", cost: 0, retention: 2, twist: 1 }
+      ]
+    },
+    {
+      title: "最后一次直播",
+      prompt: "门打开了。屋里的人说，婚庆公司明早就要删除全部彩排素材。留给林晚的只有最后一个镜头。",
+      choices: [
+        { title: "投屏公开原片", line: "林晚把彩排原片投到宴会厅大屏上。宾客在直播里认出了自己曾被配上假台词的片段。", cost: 3, retention: 4, twist: 2 },
+        { title: "让剪辑师走进画面", line: "林晚把镜头转向门后的人。剪辑师承认断播是自己做的，还交出一段本该被公司销毁的录音。", cost: 2, retention: 2, twist: 3 },
+        { title: "一镜到底", line: "林晚站到台前，把完整经过讲给宾客。伴娘把未经剪辑的直播存档发到了群里。", cost: 0, retention: 2, twist: 0 }
+      ]
+    }
+  ];
+
+  const endings = {
+    viral: { title: "全网催更", text: "原片和直播片段被观众逐帧对照。下一集还没写，评论区已经列好了追剧清单。" },
+    loyal: { title: "稳稳留住观众", text: "首播观众一直跟到林晚说完真相。第二天，评论区还在聊她最后望向镜头的那一秒。" },
+    twist: { title: "反转出圈", text: "结尾在社交平台传开，一批观众专程回看前两场，想知道哪些细节早就露了底。" },
+    quiet: { title: "小场放映", text: "林晚把自己的版本讲完了。几位观众在片尾留言，说自己也想拍一部关于婚礼后台的短剧。" }
+  };
+
+  const stage = document.querySelector("#stage");
+  const reel = document.querySelector("#reel");
+  const history = document.querySelector("#history");
+  let state;
+
+  function endingFor({ retention, twist }) {
+    if (retention >= 7 && twist >= 6) return endings.viral;
+    if (retention >= 7) return endings.loyal;
+    if (twist >= 6) return endings.twist;
+    return endings.quiet;
+  }
+
+  function reset(moveFocus = false) {
+    state = { budget: 6, retention: 0, twist: 0, shots: [] };
+    reel.open = true;
+    render(moveFocus);
+  }
+
+  function shoot(choice) {
+    if (choice.cost > state.budget) return;
+    state.budget -= choice.cost;
+    state.retention += choice.retention;
+    state.twist += choice.twist;
+    state.shots.push(choice);
+    render(true);
+  }
+
+  function render(moveFocus) {
+    for (const stat of ["budget", "retention", "twist"]) {
+      document.getElementById(stat).textContent = state[stat];
+    }
+    reel.hidden = state.shots.length === 0;
+    document.querySelector("#reel-label").textContent = `分镜记录（${state.shots.length}/${scenes.length}）`;
+    history.replaceChildren(...state.shots.map(({ line }) => {
+      const item = document.createElement("li");
+      item.textContent = line;
+      return item;
+    }));
+
+    const scene = scenes[state.shots.length];
+    if (scene) {
+      stage.innerHTML = `
+        <div class="eyebrow">第 ${state.shots.length + 1} 场 / 共 ${scenes.length} 场</div>
+        <h2 id="scene-title" tabindex="-1">${scene.title}</h2>
+        <p class="scene-text">${scene.prompt}</p>
+        <div class="choices"></div>`;
+      const choices = stage.querySelector(".choices");
+      for (const choice of scene.choices) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice";
+        button.disabled = choice.cost > state.budget;
+        button.innerHTML = `
+          <strong>${choice.title}</strong>
+          <span class="desc">${choice.line}</span>
+          <span class="effect">预算 −${choice.cost} · 留存 +${choice.retention} · 反转 +${choice.twist}${button.disabled ? " · 预算不足" : ""}</span>`;
+        button.addEventListener("click", () => shoot(choice));
+        choices.append(button);
+      }
+    } else {
+      const ending = endingFor(state);
+      stage.innerHTML = `
+        <div class="eyebrow">杀青 · 首播结果</div>
+        <h2 id="scene-title" tabindex="-1">${ending.title}</h2>
+        <p class="scene-text">${ending.text}</p>
+        <button class="primary" type="button">再拍一版</button>`;
+      stage.querySelector(".primary").addEventListener("click", () => reset(true));
+    }
+    if (moveFocus) stage.querySelector("#scene-title").focus();
+  }
+
+  document.querySelector("#restart").addEventListener("click", () => reset(true));
+  reset();
+</script>
+</body>
+</html>
